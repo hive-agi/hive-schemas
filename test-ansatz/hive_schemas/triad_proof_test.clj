@@ -4,7 +4,7 @@
    facets AND an ansatz kernel PROOF (rung F) — the malli+ansatz triad in one
    entry:
 
-     addZeroX (n+0, an int->int a/defn'd fn) is the IDENTITY, checked THREE ways
+     addZeroX (n+0, a nat-int? -> nat-int? a/defn'd fn) is the IDENTITY, checked THREE ways
      from ONE call:
        conformance : forall generated n, (addZeroX n) is an integer   (malli, sampled)
        relation    : forall generated n, (addZeroX n) = n             (malli, sampled)
@@ -18,14 +18,17 @@
    yields no schema-derived mutants."
   (:require [clojure.test :refer [deftest testing is use-fixtures]]
             [malli.core :as m]
+            ;; The :prove leg expands to hive-schemas.proven; loaded here so
+            ;; this namespace does not depend on another one loading it first.
+            [hive-schemas.proven]
             [hive-schemas.test :as st]
             [hive-schemas.test-support :as ts]))
 
 ;; SPDX-License-Identifier: MIT
 ;; Copyright (C) 2026 Pedro Gomes Branquinho (BuddhiLW) <pedrogbranquinho@gmail.com>
 
-;; schema FIRST -- a/defn is malli-driven (the int -> Nat elaboration reads it).
-(m/=> addZeroX [:=> [:cat :int] :int])
+;; schema FIRST -- a/defn is malli-driven (the nat-int? -> Nat elaboration reads it).
+(m/=> addZeroX [:=> [:cat nat-int?] nat-int?])
 ;; a/defn'd in the :once fixture; declared so the deftriad malli facets compile
 ;; before the kernel term (and its clojure fn) exist.
 (declare addZeroX)

@@ -3,7 +3,8 @@
 
    Proves the TOP rung on the SAME subject shape rung E checks differentially
    (hive-schemas.verified-test's `vadd2`): one malli schema
-   `[:=> [:cat :int :int] :int]` on an `a/defn`'d addition, then a behavioral
+   `[:=> [:cat nat-int? nat-int?] nat-int?]` on an `a/defn`'d addition
+   (`nat-int?` is the Nat carrier; `:int` is Int from ansatz 0.2.715), then a behavioral
    property proven BY CONSTRUCTION in the CIC kernel via a/theorem.
 
    Three claims:
@@ -34,7 +35,7 @@
 ;; Static tools (carto orphaned-schema) see no defn for vadd2: the
 ;; ansatz.core/defn that defines it is EVAL'd in the fixture. A dialect gap in
 ;; the detector, not an orphan.
-(m/=> vadd2 [:=> [:cat :int :int] :int])
+(m/=> vadd2 [:=> [:cat nat-int? nat-int?] nat-int?])
 
 ;; Boot the kernel, then elaborate `vadd2` from its m/=> schema into the live
 ;; env (idempotent). load-init! re-inits the env per fixture, so this ns owns
@@ -42,7 +43,7 @@
 (use-fixtures :once
   (ts/subject-fixture 'hive-schemas.proven-test
                       ["vadd2" '[(ansatz.core/defn vadd2 [x y]
-                                   (match x Nat Nat (zero y) (succ [k] (+ 1 (vadd2 k y)))))]]))
+                                   (match-as x Nat Nat (zero y) (succ [k] (+ 1 (vadd2 k y)))))]]))
 
 ;; --- claim 1: a definitional ∀ (left identity) ------------------------------
 (p/deftrifecta-proven vadd2-left-identity

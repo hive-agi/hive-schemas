@@ -22,10 +22,10 @@
   (atom #{}))
 
 (defn boot!
-  "Run `a/load-init!` the first time `ns-sym` asks, and never again for it. The
-   boot is per namespace, as each suite's own `defonce` delay was: load-init!
-   re-inits the env, so a namespace that boots owns the subjects it then
-   elaborates, whatever order kaocha runs the suites in. Returns nil."
+  "Run `a/load-init!` the first time `ns-sym` asks, and never again for it.
+   From ansatz 0.2.715 a second load-init! KEEPS the kernel session, so every
+   namespace of one JVM shares one env and a subject name belongs to the first
+   namespace that defines it (see `ensure-subject!`). Returns nil."
   [ns-sym]
   (let [[old _] (swap-vals! booted-nss conj ns-sym)]
     (when-not (contains? old ns-sym)
@@ -41,11 +41,20 @@
   "Boot the kernel for `ns-sym`, then eval `forms` (quoted data, in order) with
    `*ns*` bound to `ns-sym`, unless the env already holds `const-name`. Order
    matters: an `m/=>` registration must precede the `a/defn` that reads it.
-   Idempotent per kernel env. Returns nil; an elaboration error is thrown."
+   Idempotent per kernel env. Returns nil; an elaboration error is thrown.
+
+   Throws when the env holds `const-name` and `ns-sym` has no bound var of
+   that name: another namespace defined the subject in the shared session, so
+   this one would run its tests against an unbound function."
   [ns-sym const-name forms]
   (boot! ns-sym)
   (binding [a/*verbose* false]
-    (when-not (kernel-has? const-name)
+    (if (kernel-has? const-name)
+      (when-not (some-> (ns-resolve (the-ns ns-sym) (symbol const-name)) bound?)
+        (throw (ex-info (str "Kernel subject " const-name " is already defined by another namespace")
+                        {:error :hive-schemas.test-support/subject-name-taken
+                         :subject const-name
+                         :ns ns-sym})))
       (binding [*ns* (the-ns ns-sym)]
         (doseq [f forms] (eval f)))))
   nil)
