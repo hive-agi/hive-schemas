@@ -5,7 +5,7 @@
    / proof facets also licenses a compiler replacement `f -> g`, kernel-verified.
 
    Exemplar: `addZero` (n + 0, the naive form) and `ident` (n, the optimized
-   form) are both `int -> int` malli-schema'd fns. `n + 0` is DEFINITIONALLY equal
+   form) are both `nat-int? -> nat-int?` malli-schema'd fns. `n + 0` is DEFINITIONALLY equal
    to `n` (Nat.add recurses on its second argument, so the `+ 0` base case
    iota-reduces), so `(= (forall [_ :- Nat] Nat) addZero ident)` closes by `(rfl)`
    -- forall n, not sampled. The proof registers `addZero -> ident` in the :csimp
@@ -25,13 +25,13 @@
 ;; Copyright (C) 2026 Pedro Gomes Branquinho (BuddhiLW) <pedrogbranquinho@gmail.com>
 
 ;; schemas FIRST -- m/=> is namespace-keyed; the a/defn in the fixture elaborates
-;; each schema's kernel term (int -> Nat). One schema per subject, the same
+;; each schema's kernel term (nat-int? -> Nat; `:int` is Int from 0.2.715). One schema per subject, the same
 ;; source the wider lever projects conformance / generators from.
 ;; Static tools (carto orphaned-schema) see no defn for these subjects: the
 ;; ansatz.core/defn that defines them is EVAL'd in the fixture. A dialect gap
 ;; in the detector, not an orphan.
-(m/=> addZero [:=> [:cat :int] :int])
-(m/=> ident   [:=> [:cat :int] :int])
+(m/=> addZero [:=> [:cat nat-int?] nat-int?])
+(m/=> ident   [:=> [:cat nat-int?] nat-int?])
 
 ;; Boot the kernel (medium tier, no Mathlib), then elaborate `addZero` (n+0)
 ;; and `ident` (n) from their m/=> schemas into the live env (idempotent).
