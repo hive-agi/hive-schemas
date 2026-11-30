@@ -18,10 +18,11 @@
    gradual path ansatz.malli documents and the reason the tier only ever
    states ONE malli schema.
 
-   Three claims, the same shape as `proven-test`'s over `vadd2`:
-     1. right identity, add x 0 = x, for ALL x by induction;
+   `:int` is a Clojure long, so the lifted `add` is typed over Int (from
+   ansatz 0.2.715; earlier kernels took a Nat argument). Three claims:
+     1. right identity, add x 0 = x, for ALL integers x;
      2. left identity, add 0 y = y;
-     3. teeth: add x 0 = succ x is FALSE and has no proof term."
+     3. teeth: add x 0 = x + 1 is FALSE and has no proof term."
   (:require [clojure.test :refer [deftest testing is use-fixtures]]
             [ansatz.core :as a]
             [ansatz.kernel.env :as env]
@@ -49,20 +50,18 @@
 
 (p/deftrifecta-proven foreign-add-right-identity
   :name    'hs-foreign-add-right-id
-  :params  '[x :- Nat]
-  :prop    '(= Nat ((add x) 0) x)
-  :tactics '[(induction x) (all_goals (simp_all [add])) (all_goals (try (omega)))])
+  :params  '[x :- Int]
+  :prop    '(= Int ((add x) 0) x)
+  :tactics '[(simp [add])])
 
 (p/deftrifecta-proven foreign-add-left-identity
-  ;; `0 + y = y` is not definitional for Nat.add (recursion is on the second
-  ;; argument), so it is proven by induction on y like the right identity.
   :name    'hs-foreign-add-left-id
-  :params  '[y :- Nat]
-  :prop    '(= Nat ((add 0) y) y)
-  :tactics '[(induction y) (all_goals (simp_all [add])) (all_goals (try (omega)))])
+  :params  '[y :- Int]
+  :prop    '(= Int ((add 0) y) y)
+  :tactics '[(simp [add])])
 
 (deftest a-false-property-of-the-lifted-function-is-rejected
-  (let [msg (p/proof-failure 'hs-foreign-add-false '[x :- Nat]
-                             '(= Nat ((add x) 0) (Nat.succ x))
-                             '[(induction x) (all_goals (simp_all [add])) (all_goals (try (omega)))])]
+  (let [msg (p/proof-failure 'hs-foreign-add-false '[x :- Int]
+                             '(= Int ((add x) 0) (+ x 1))
+                             '[(simp [add])])]
     (is (some? msg) "the kernel must reject a proof of the false property")))

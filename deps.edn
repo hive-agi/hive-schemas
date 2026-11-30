@@ -31,7 +31,7 @@
   ;; Scope: Nat/Bool/List Nat. Core + test-synth stay ansatz-free.
   :ansatz
   {:extra-paths ["ansatz"]
-   :extra-deps  {org.replikativ/ansatz {:mvn/version "0.2.116"}}}
+   :extra-deps  {org.replikativ/ansatz {:mvn/version "0.2.715"}}}
 
   ;; OPTIONAL submodule: raster bridge. hive-schemas.raster derives a malli
   ;; schema from a raster `deftm` overload's signature, so a numeric kernel gets
@@ -62,7 +62,7 @@
   ;; separate from :test so the pinned Maven build stays kernel-free.
   :ansatz-test
   {:extra-paths ["ansatz" "synth" "test-ansatz"]
-   :extra-deps  {org.replikativ/ansatz {:mvn/version "0.2.116"}
+   :extra-deps  {org.replikativ/ansatz {:mvn/version "0.2.715"}
                  io.github.hive-agi/hive-test {:mvn/version "0.5.2"}
                  lambdaisland/kaocha {:mvn/version "1.91.1392"}}
    :main-opts   ["-m" "kaocha.runner" "--config-file" "tests.ansatz.edn"]}
