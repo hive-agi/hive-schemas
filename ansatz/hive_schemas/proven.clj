@@ -5,7 +5,9 @@
    classpath. Where rung E (hive-schemas.verified) checks a compiled fn against
    the kernel DIFFERENTIALLY — sound but INCOMPLETE, only the sampled inputs —
    rung F proves a behavioral property BY CONSTRUCTION: an `a/theorem` whose
-   proof term the kernel checks inhabits the stated Prop for ALL inputs. A false
+   proof term the kernel checks inhabits the stated Prop for ALL inputs OF THE KERNEL TYPE its `:params` name
+   (`n :- Nat` quantifies over the naturals, `n :- Int` over the integers; the
+   malli schema's bounds are not part of the statement). A false
    Prop has no proof term (kernel soundness), so `deftrifecta-proven` cannot pass
    on a false theorem — the completeness rung E's sampling can never give.
 

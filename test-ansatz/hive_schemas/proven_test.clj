@@ -37,13 +37,18 @@
 ;; the detector, not an orphan.
 (m/=> vadd2 [:=> [:cat nat-int? nat-int?] nat-int?])
 
+;; Scope pin (rung F): the same addition over unbounded :int is Int in the kernel
+;; (0.2.715). A theorem is quantified over the kernel type its :params name.
+(m/=> pint-add [:=> [:cat :int :int] :int])
+
 ;; Boot the kernel, then elaborate `vadd2` from its m/=> schema into the live
 ;; env (idempotent). load-init! re-inits the env per fixture, so this ns owns
 ;; its subject regardless of test order (kaocha groups :once fixtures per ns).
 (use-fixtures :once
   (ts/subject-fixture 'hive-schemas.proven-test
                       ["vadd2" '[(ansatz.core/defn vadd2 [x y]
-                                   (match-as x Nat Nat (zero y) (succ [k] (+ 1 (vadd2 k y)))))]]))
+                                   (match-as x Nat Nat (zero y) (succ [k] (+ 1 (vadd2 k y)))))]]
+                      ["pint-add" '[(ansatz.core/defn pint-add [x y] (+ x y))]]))
 
 ;; --- claim 1: a definitional ∀ (left identity) ------------------------------
 (p/deftrifecta-proven vadd2-left-identity
@@ -74,6 +79,31 @@
                                '[(induction x) (all_goals (simp_all [vadd2])) (all_goals (try (omega)))])]
       (is (some? msg) "the kernel must reject a proof of the false property")
       (is (re-find #"(?i)incomplete|not def|error" msg) (str "genuine kernel rejection: " msg)))))
+
+;; --- scope: a theorem covers the kernel type its :params name --------------
+;; Over Int, x + (0 - x) = 0 holds for ALL integers; over Nat the same statement
+;; is false (0 - x truncates to 0, so the sum is x). The :int subject proves the
+;; first, and the Nat reading is rejected: a claim "for integers" needs
+;; `x :- Int`, and a Nat proof never covers negatives.
+(p/deftrifecta-proven pint-add-inverse
+  :name    'hs-pint-add-inverse
+  :params  '[x :- Int]
+  :prop    '(= Int ((pint-add x) (- 0 x)) 0)
+  :tactics '[(simp [pint-add]) (omega)])
+
+(p/deftrifecta-proven pint-add-commutes
+  :name    'hs-pint-add-comm
+  :params  '[x :- Int y :- Int]
+  :prop    '(= Int ((pint-add x) y) ((pint-add y) x))
+  :tactics '[(simp [pint-add]) (omega)])
+
+(deftest nat-reading-of-the-int-statement-is-rejected
+  (testing "x + (0 - x) = 0 over Nat is false, so the kernel has no proof of it:
+            the Int theorem above is not a consequence of any Nat theorem"
+    (let [msg (p/proof-failure 'hs-vadd2-nat-inverse '[x :- Nat]
+                               '(= Nat ((vadd2 x) (- 0 x)) 0)
+                               '[(simp [vadd2]) (omega)])]
+      (is (some? msg) "the Nat reading must be rejected"))))
 
 ;; --- honest-error surface: incomplete tactics -> a message, not a throw ------
 (deftest incomplete-tactics-is-a-message

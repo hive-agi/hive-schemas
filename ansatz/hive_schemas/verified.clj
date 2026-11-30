@@ -12,8 +12,16 @@
    those pin the output SHAPE and a relation you wrote; the differential lane
    pins the output VALUE against an independent evaluator of the same source.
 
-   Scope: Nat / Bool / (List Nat) arguments and results (ansatz differential v1).
-   map / keyword ops are Opaque carriers in v1 — stay on the malli rungs for them.
+   Scope (measured on ansatz 0.2.715, pinned by hive-schemas.verified-test):
+     covered   nat-int? and [:int {:min 0}] (kernel Nat), unbounded :int (kernel
+               Int, negatives included), :boolean, :string, [:vector <covered>]
+               (List), [:maybe <covered>] (Option), [:map ...] with covered values
+     refused   bounded :int other than {:min 0} (needs a Subtype value codec),
+               pos-int?, :double, :keyword and other open scalars (Opaque, no
+               closed values): verified-divergence answers a message, not nil.
+               Stay on the malli rungs for those.
+   Nat and Int are different domains: a schema over nat-int? checks the kernel
+   term on non-negative inputs only; only :int exercises negative arguments.
 
    Single lever:
      verified-divergence  ns-sym fn-sym runs -> nil | message
@@ -79,7 +87,8 @@
   "Emit `name` — a deftest asserting the `a/defn`'d `subject` (a bare ns/fn
    symbol or #'ns/fn) is differentially faithful to the kernel across `:runs`
    generated inputs (default 25). The subject MUST be defined with `a/defn` and
-   carry an `m/=>` schema over Nat/Bool/List Nat; otherwise the emitted test
+   carry an `m/=>` schema inside the measured scope (see the ns docstring:
+   Nat, Int, Bool, String, List, Option, map); otherwise the emitted test
    fails with a missing-schema message rather than throwing at macro time."
   [name subject & {:keys [runs] :or {runs 25}}]
   (let [subj (if (and (seq? subject) (= 'var (first subject))) (second subject) subject)

@@ -198,12 +198,24 @@ against an independent evaluator of the same source.
 ```clojure
 (require '[hive-schemas.verified :refer [deftrifecta-verified]])
 ;; subject must be defined with ansatz's a/defn and carry an m/=> schema over
-;; Nat / Bool / List Nat.
+;; Nat (nat-int?), Int (:int), Bool, String, List, Option, map (see Scope).
 (deftrifecta-verified add2-verified my.ns/add2 :runs 50)
 ```
 
-Scope: Nat / Bool / (List Nat) arguments and results (ansatz differential v1).
-Map / keyword ops are opaque carriers in v1 — stay on the malli rungs for them.
+Scope (measured on ansatz 0.2.715, pinned by `test-ansatz/.../verified_test.clj`):
+
+- **Covered:** `nat-int?` and `[:int {:min 0}]` (kernel `Nat`), unbounded `:int`
+  (kernel `Int`, negative inputs included), `:boolean`, `:string`,
+  `[:vector <covered>]` (`List`), `[:maybe <covered>]` (`Option`), and `[:map ...]`
+  with covered values.
+- **Refused with a message** (`verified-divergence` answers a string, never nil):
+  bounded `:int` other than `{:min 0}` (needs a Subtype value codec), `pos-int?`,
+  `:double`, `:keyword` and other open scalars (Opaque carriers). Stay on the
+  malli rungs for those.
+- `nat-int?` and `:int` are different domains. A `nat-int?` subject is compared
+  with the kernel on non-negative inputs only; only an `:int` subject exercises
+  negative arguments. Rung F (`hive-schemas.proven`) states each theorem over
+  the kernel type its `:params` name (`Nat` or `Int`), not over the malli schema.
 
 ## Plans — the macro is a projection, not the entry point
 

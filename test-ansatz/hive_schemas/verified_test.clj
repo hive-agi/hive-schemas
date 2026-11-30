@@ -16,6 +16,9 @@
    whnf. Mirrors ansatz.malli-surface-test/test-differential-lane, but exercised
    through hive-schemas.verified (the nil/violation-message oracle idiom)."
   (:require [clojure.test :refer [deftest testing is use-fixtures]]
+            [ansatz.core :as a]
+            [ansatz.kernel.env :as env]
+            [ansatz.kernel.name :as kname]
             [malli.core :as m]
             [hive-schemas.verified :as v]
             [hive-schemas.test-support :as ts]))
@@ -31,12 +34,28 @@
 (declare vdiff2)
 (m/=> vdiff2 [:=> [:cat nat-int? nat-int?] nat-int?])
 
+;; Scope subjects (see the scope tests below). vint-sub is over unbounded :int, so
+;; the kernel term is Int and negatives are exercised; the refused ones carry a
+;; schema the differential lane cannot encode, so verified-divergence answers a
+;; message for them.
+(declare vint-add vint-sub vbounded vpos vkw)
+(m/=> vint-add [:=> [:cat :int :int] :int])
+(m/=> vint-sub [:=> [:cat :int :int] :int])
+(m/=> vbounded [:=> [:cat [:int {:min -5 :max 5}]] :int])
+(m/=> vpos [:=> [:cat pos-int?] pos-int?])
+(m/=> vkw [:=> [:cat :keyword] :keyword])
+
 ;; Boot the kernel once, then elaborate `vdiff2` from its m/=> schema into the
 ;; live env (idempotent: skipped when already present).
 (use-fixtures :once
   (ts/subject-fixture 'hive-schemas.verified-test
                       ["vdiff2" '[(ansatz.core/defn vdiff2 [x y]
-                                   (match-as x Nat Nat (zero y) (succ [k] (+ 1 (vdiff2 k y)))))]]))
+                                   (match-as x Nat Nat (zero y) (succ [k] (+ 1 (vdiff2 k y)))))]]
+                      ["vint-add" '[(ansatz.core/defn vint-add [x y] (+ x y))]]
+                      ["vint-sub" '[(ansatz.core/defn vint-sub [x y] (- x y))]]
+                      ["vbounded" '[(ansatz.core/defn vbounded [x] (+ x 1))]]
+                      ["vpos"     '[(ansatz.core/defn vpos [x] (+ x 1))]]
+                      ["vkw"      '[(ansatz.core/defn vkw [x] x)]]))
 
 ;; --- claim 1: faithfulness (macro-synthesized deftest) -----------------------
 ;; vdiff2's compiled runtime agrees with the kernel across 15 generated inputs.
@@ -67,3 +86,36 @@
             subject carries no m/=> schema"
     (let [msg (v/verified-divergence 'hive-schemas.verified-test 'not-a-fn 5)]
       (is (some? msg) "missing-schema returns a message, does not throw"))))
+
+;; --- stated scope: what the differential lane covers on ansatz 0.2.715 -------
+;; The ns docstring and the README state this scope; these tests pin it.
+(defn- kernel-type [const-name]
+  (str (.-type (env/lookup (a/env) (kname/from-string const-name)))))
+
+(deftest scope-nat-subject-is-over-nat
+  (testing "nat-int? elaborates to kernel Nat, never Int"
+    (is (re-find #"const Nat" (kernel-type "vdiff2")))
+    (is (not (re-find #"const Int" (kernel-type "vdiff2"))))))
+
+(deftest scope-int-subject-is-over-int
+  (testing "unbounded :int elaborates to kernel Int (0.2.715), not Nat"
+    (is (re-find #"const Int" (kernel-type "vint-add")))
+    (is (not (re-find #"const Nat" (kernel-type "vint-add")))))
+  (testing "a faithful Int subject agrees with the kernel"
+    (is (nil? (v/verified-divergence 'hive-schemas.verified-test 'vint-add 25)))
+    (is (nil? (v/verified-divergence 'hive-schemas.verified-test 'vint-sub 25))))
+  (testing "the lane exercises NEGATIVE inputs: a runtime that truncates at zero
+            (the Nat reading of subtraction) is caught on an :int subject"
+    (let [msg (v/verified-divergence 'hive-schemas.verified-test 'vint-sub 50
+                                     {:runtime (fn [x y] (max 0 (- x y)))})]
+      (is (some? msg) "Nat-style truncation diverges from the Int kernel term")
+      (is (re-find #"(?i)diverg" msg) (str msg)))))
+
+(deftest scope-refused-schemas-answer-a-message
+  (testing "schemas the lane cannot encode are reported, not silently passed"
+    (doseq [[sym frag] [['vbounded #"(?i)bounded :int"]
+                        ['vpos     #"(?i)unsupported generator"]
+                        ['vkw      #"(?i)opaque"]]]
+      (let [msg (v/verified-divergence 'hive-schemas.verified-test sym 5)]
+        (is (some? msg) (str sym " must not verify as nil"))
+        (is (re-find frag (str msg)) (str sym ": " msg))))))
