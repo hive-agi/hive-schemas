@@ -28,7 +28,9 @@
   ;; OPTIONAL submodule: differential verification facet (ladder rung E).
   ;; hive-schemas.verified wraps ansatz.malli/check-verified! — compiled runtime
   ;; vs Lean 4 CIC kernel whnf on generated inputs. Pulls ansatz (the kernel).
-  ;; Scope: Nat/Bool/List Nat. Core + test-synth stay ansatz-free.
+  ;; Scope (ansatz 0.2.715): Nat (nat-int?), Int (:int), Bool, String, List,
+  ;; Option, map; bounded :int, pos-int?, :double, :keyword are refused with a
+  ;; message (see hive-schemas.verified). Core + test-synth stay ansatz-free.
   :ansatz
   {:extra-paths ["ansatz"]
    :extra-deps  {org.replikativ/ansatz {:mvn/version "0.2.715"}}}
