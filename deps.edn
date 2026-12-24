@@ -1,9 +1,9 @@
 {:paths ["src" "resources"]
  :deps
- {org.clojure/clojure {:mvn/version "1.12.6"}
+ {org.clojure/clojure {:mvn/version "1.12.8"}
 
   ;; Malli schema engine — the substrate every hive-schemas lever wraps.
-  metosin/malli {:mvn/version "0.20.3"}
+  metosin/malli {:mvn/version "0.20.4"}
 
   ;; test.check — malli.generator target; kept in CORE so the schema->generator
   ;; lever works without the (heavier) test-synth alias.
@@ -33,7 +33,7 @@
   ;; message (see hive-schemas.verified). Core + test-synth stay ansatz-free.
   :ansatz
   {:extra-paths ["ansatz"]
-   :extra-deps  {org.replikativ/ansatz {:mvn/version "0.2.715"}}}
+   :extra-deps  {org.replikativ/ansatz {:mvn/version "0.2.748"}}}
 
   ;; OPTIONAL submodule: raster bridge. hive-schemas.raster derives a malli
   ;; schema from a raster `deftm` overload's signature, so a numeric kernel gets
@@ -46,7 +46,7 @@
   ;; override (see :local-raster there) rather than a :local/root in this file.
   :raster
   {:extra-paths ["raster"]
-   :extra-deps  {org.replikativ/raster {:mvn/version "0.2.1694"}}
+   :extra-deps  {org.replikativ/raster {:mvn/version "0.2.1722"}}
    :jvm-opts    ["--enable-native-access=ALL-UNNAMED"
                  "--add-modules=jdk.incubator.vector"
                  "-Xss8m"]}
@@ -56,7 +56,7 @@
   ;; test facet. Pulls typed.clj.checker. Core + test-synth stay checker-free.
   :typed
   {:extra-paths ["typed"]
-   :extra-deps  {org.typedclojure/typed.clj.checker {:mvn/version "1.4.0"}}}
+   :extra-deps  {org.typedclojure/typed.clj.checker {:mvn/version "1.4.2"}}}
 
   ;; Rung-E PROOF suite: boots the ansatz kernel and runs the differential
   ;; facet against a real a/defn subject (test-ansatz/, its own kaocha config).
@@ -64,7 +64,7 @@
   ;; separate from :test so the pinned Maven build stays kernel-free.
   :ansatz-test
   {:extra-paths ["ansatz" "synth" "test-ansatz"]
-   :extra-deps  {org.replikativ/ansatz {:mvn/version "0.2.715"}
+   :extra-deps  {org.replikativ/ansatz {:mvn/version "0.2.748"}
                  io.github.hive-agi/hive-test {:mvn/version "0.6.3"}
                  lambdaisland/kaocha {:mvn/version "1.91.1392"}}
    :main-opts   ["-m" "kaocha.runner" "--config-file" "tests.ansatz.edn"]}
@@ -114,7 +114,7 @@
   ;; typed.clj.checker transitively.
   :raster-test
   {:extra-paths ["raster" "synth" "typed" "test/raster"]
-   :extra-deps  {org.replikativ/raster {:mvn/version "0.2.1694"}
+   :extra-deps  {org.replikativ/raster {:mvn/version "0.2.1722"}
                  io.github.hive-agi/hive-test {:mvn/version "0.6.3"}
                  lambdaisland/kaocha {:mvn/version "1.91.1392"}
                  com.dylibso.chicory/runtime {:mvn/version "1.7.5"}}
