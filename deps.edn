@@ -11,7 +11,7 @@
 
   ;; hive-spi.schema.{registry,derive,gen,typed} — the single-source levers.
   ;; Published on Clojars; transitively pulls hive-dsl (Result).
-  io.github.hive-agi/hive-spi {:mvn/version "1.6.2"}
+  io.github.hive-agi/hive-spi {:mvn/version "1.6.4"}
   org.clojure/tools.reader {:mvn/version "1.6.0"}}
 
  ;; The optional layers live in SIBLING source roots (synth/ ansatz/ typed/
@@ -23,7 +23,7 @@
   ;; (the test-paradigm lib). Core stays test-lib-free.
   :test-synth
   {:extra-paths ["synth"]
-   :extra-deps  {io.github.hive-agi/hive-test {:mvn/version "0.6.3"}}}
+   :extra-deps  {io.github.hive-agi/hive-test {:mvn/version "0.6.4"}}}
 
   ;; OPTIONAL submodule: differential verification facet (ladder rung E).
   ;; hive-schemas.verified wraps ansatz.malli/check-verified! — compiled runtime
@@ -65,7 +65,7 @@
   :ansatz-test
   {:extra-paths ["ansatz" "synth" "test-ansatz"]
    :extra-deps  {org.replikativ/ansatz {:mvn/version "0.2.748"}
-                 io.github.hive-agi/hive-test {:mvn/version "0.6.3"}
+                 io.github.hive-agi/hive-test {:mvn/version "0.6.4"}
                  lambdaisland/kaocha {:mvn/version "1.91.1392"}}
    :main-opts   ["-m" "kaocha.runner" "--config-file" "tests.ansatz.edn"]}
 
@@ -78,13 +78,13 @@
 
   :test
   {:extra-paths ["synth" "test"]
-   :extra-deps  {io.github.hive-agi/hive-test {:mvn/version "0.6.3"}
+   :extra-deps  {io.github.hive-agi/hive-test {:mvn/version "0.6.4"}
                  lambdaisland/kaocha {:mvn/version "1.91.1392"}}
    :main-opts   ["-m" "kaocha.runner"]}
 
   :nrepl
   {:extra-paths ["synth" "dev" "test"]
-   :extra-deps  {io.github.hive-agi/hive-test {:mvn/version "0.6.3"}
+   :extra-deps  {io.github.hive-agi/hive-test {:mvn/version "0.6.4"}
                  nrepl/nrepl       {:mvn/version "1.8.0"}
                  cider/cider-nrepl {:mvn/version "0.62.2"}}
    :main-opts   ["-m" "nrepl.cmdline"
@@ -115,7 +115,7 @@
   :raster-test
   {:extra-paths ["raster" "synth" "typed" "test/raster"]
    :extra-deps  {org.replikativ/raster {:mvn/version "0.2.1722"}
-                 io.github.hive-agi/hive-test {:mvn/version "0.6.3"}
+                 io.github.hive-agi/hive-test {:mvn/version "0.6.4"}
                  lambdaisland/kaocha {:mvn/version "1.91.1392"}
                  com.dylibso.chicory/runtime {:mvn/version "1.7.5"}}
    :jvm-opts    ["--enable-native-access=ALL-UNNAMED"
